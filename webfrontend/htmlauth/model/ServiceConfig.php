@@ -38,6 +38,12 @@ class ServiceConfig {
      * @var bool
      */
     public $enableUI = false;
+
+    /**
+     * Make zigbee2mqtt ui reachable on all interfaces (not only 127.0.0.1)
+     * @var bool
+     */
+    public $publicUI = false;
     /**
      * Creates a new instance
      */

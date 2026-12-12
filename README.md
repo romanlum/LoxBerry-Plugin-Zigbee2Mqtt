@@ -2,6 +2,25 @@
 
 This plugin packages Zigbee2Mqtt for loxberry (https://www.zigbee2mqtt.io/) as a loxberry plugin.
 
+## Zigbee2MQTT frontend
+
+With "Enable Zigbee2mqtt UI" the frontend is shown in the plugin's UI tab.
+Zigbee2MQTT then listens on `127.0.0.1:8881` only, and Apache forwards
+`/admin/plugins/<plugin folder>/z2m/` to it (`config/zigbee2mqtt-proxy.conf.template`),
+so access is protected by the LoxBerry login.
+
+"Public access to Zigbee2mqtt UI" additionally lets Zigbee2MQTT listen on all
+interfaces. The frontend is then reachable directly, without LoxBerry
+authentication, at
+
+    http://<loxberry>:8881/admin/plugins/zigbee2mqtt/z2m/
+
+The path is required: `bin/update-config.php` sets `frontend.base_url` to
+`/admin/plugins/<plugin folder>/z2m` so the same frontend works behind the
+proxy, and the root of port 8881 therefore shows nothing. `zigbee2mqtt` is the
+default plugin folder; it differs if LoxBerry installed the plugin under
+another name.
+
 ## Running another radio daemon alongside this plugin
 
 This plugin packages Zigbee2MQTT and nothing else. A Thread/Matter daemon
