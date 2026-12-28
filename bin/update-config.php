@@ -89,8 +89,29 @@ if (property_exists($serviceCfg, 'rtscts') && $serviceCfg->rtscts !== "" && $ser
     $zigbee2mqttConfig["serial"]["rtscts"] = ($serviceCfg->rtscts === true || $serviceCfg->rtscts === "true");
 }
 
+// PHP knows only one empty array and writes it as "[]", also for an option that
+// was an empty object "{}" in the file. zigbee2mqtt 2.x writes "ota: {}" itself
+// when it migrates an old configuration, and refuses to start with "ota: []"
+// ("ota must be object", issue #100). An option that is left out means the
+// default, exactly like an empty one, so empty arrays are not written at all.
+// That also repairs a file that is already broken.
+function removeEmptyArrays(array $config)
+{
+    foreach ($config as $key => $value) {
+        if (is_array($value)) {
+            $value = removeEmptyArrays($value);
+            if (count($value) == 0) {
+                unset($config[$key]);
+            } else {
+                $config[$key] = $value;
+            }
+        }
+    }
+    return $config;
+}
+
 //save zigbee2mqtt config
-yaml_emit_file($serviceConfigFile, $zigbee2mqttConfig);
+yaml_emit_file($serviceConfigFile, removeEmptyArrays($zigbee2mqttConfig));
 
 // if the adapter is empty, use the current value from the zigbee2mqtt config
 if ($serviceCfg->adapter == "") {
