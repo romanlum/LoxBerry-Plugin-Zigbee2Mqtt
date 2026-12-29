@@ -485,7 +485,9 @@ fi
 sudo /bin/mv "$NEW" "$CUR"
 
 echo "<INFO> Refreshing configuration"
-php "$PBIN/update-config.php"
+if ! php "$PBIN/update-config.php"; then
+    echo "<WARNING> The plugin settings could not be written to configuration.yaml, see the plugin log"
+fi
 
 if [ "$UNIT_EXISTS" -eq 1 ]; then
     echo "<INFO> Starting zigbee2mqtt service"

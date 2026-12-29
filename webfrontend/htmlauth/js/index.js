@@ -119,7 +119,7 @@ function saveAndApply() {
     const mqttPromise = updateFormData("MqttConfig");
 
     Promise.all([servicePromise, mqttPromise]).then(function (values) {
-        applyChanges().then(function (values) {
+        return applyChanges().then(function (values) {
             $(".submitting").fadeOut();
             $(".saveok").fadeIn();
             getPid();
