@@ -13,7 +13,19 @@ LOGSTART("Update configuration");
 $mqttcfg = json_decode(file_get_contents($mqttconfigfile));
 $serviceCfg = json_decode(file_get_contents($configfile));
 
-$zigbee2mqttConfig = yaml_parse_file($serviceConfigFile);
+$zigbee2mqttConfig = array();
+if (file_exists($serviceConfigFile) && trim(file_get_contents($serviceConfigFile)) !== "") {
+    // null: nothing but comments in it
+    $zigbee2mqttConfig = @yaml_parse_file($serviceConfigFile) ?? array();
+    if (!is_array($zigbee2mqttConfig)) {
+        // Going on would replace the whole file with the few values set below:
+        // network key, channel and every other setting would be lost.
+        $error = error_get_last();
+        LOGERR("$serviceConfigFile is not valid and was left unchanged. " . ($error["message"] ?? ""));
+        LOGEND("Update failed");
+        exit(1);
+    }
+}
 
 ############ handle upgrade from previous version  ##################
 

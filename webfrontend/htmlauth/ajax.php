@@ -73,7 +73,13 @@ function applyChanges()
 {
 
     LOGSTART("Restart zigbee2mqtt service");
-    shell_exec("php " . LBPBINDIR . "/update-config.php");
+    exec("php " . LBPBINDIR . "/update-config.php", $output, $exitcode);
+    if ($exitcode != 0) {
+        // the reason is in the log of update-config.php
+        LOGERR("Configuration could not be updated, zigbee2mqtt was not restarted");
+        LOGEND("Restart cancelled");
+        sendresponse(500, "application/json", '{"result":false}');
+    }
     shell_exec("sudo systemctl restart zigbee2mqtt -q");
     LOGOK("Restart ok");
     LOGEND("Restarted zigbee2mqtt service");
