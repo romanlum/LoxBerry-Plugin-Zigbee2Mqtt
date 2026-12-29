@@ -69,6 +69,13 @@ if [ $retVal -ne 0 ]; then
     exit 2
 fi
 
+# Not in preroot.sh: LoxBerry runs that one before this script, so an upgrade
+# cancelled above would leave zigbee2mqtt stopped until the next reboot.
+if systemctl is-active --quiet zigbee2mqtt; then
+    echo "<INFO> Stopping zigbee2mqtt service"
+    sudo /bin/systemctl stop zigbee2mqtt
+fi
+
 echo "<INFO> Creating temporary folders for upgrading"
 mkdir /tmp/${PTEMPDIR}_upgrade
 mkdir /tmp/${PTEMPDIR}_upgrade/config
