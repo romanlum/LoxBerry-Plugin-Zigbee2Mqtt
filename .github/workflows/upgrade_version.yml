@@ -16,8 +16,14 @@ jobs:
           ref: "master"
       - name: Check Zigbee2Mqtt version
         id: checkversion
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          NEW_VERSION=`curl https://api.github.com/repos/Koenkk/zigbee2mqtt/releases/latest -s | jq .tag_name -r`
+          NEW_VERSION=$(curl -fsS --retry 3 -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/Koenkk/zigbee2mqtt/releases/latest | jq -r .tag_name || true)
+          if ! [[ "$NEW_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::GitHub did not return a zigbee2mqtt version (got '$NEW_VERSION')"
+            exit 1
+          fi
           sed -i "s/^ZIGBEE2MQTT_VERSION=.*/ZIGBEE2MQTT_VERSION=$NEW_VERSION/" version.sh
           echo "NEW_VERSION=$NEW_VERSION" >> $GITHUB_OUTPUT
       - name: Create Pull Request
