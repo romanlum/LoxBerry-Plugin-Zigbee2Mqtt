@@ -95,7 +95,14 @@ function setFormData(name, data) {
         try {
             let field = $(`#${name}\\[${key}\\]`);
             if (field !== 'undefined') {
-                if (field.attr("type") !== "checkbox") {
+                if (field.is("select")) {
+                    // The saved value is a boolean, the options are strings
+                    field.val(String(data[key]));
+                    if ($.fn.selectmenu) {
+                        field.selectmenu("refresh");
+                    }
+                }
+                else if (field.attr("type") !== "checkbox") {
                     field.val(data[key]);
                 }
                 else {
